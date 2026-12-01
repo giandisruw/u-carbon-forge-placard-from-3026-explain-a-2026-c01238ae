@@ -1,29 +1,29 @@
-"""Placard from 3026 — museum wall card for a 2026 electric kettle.
+#!/usr/bin/env python3
+"""Placard from 3026 — museum wall card for a 2026 household object.
 
 Writes one single-sentence wall card to /output/entry.txt.
-Deterministic, no network, no secrets, no dependencies.
+Deterministic, standard library only, no network, no secrets.
 """
 
 import os
+from pathlib import Path
 
-# Revised placard: tightened against the judge's criteria.
-# "brought a mug of water to the boil in about a minute" -> "boiled a mug
-# of water in about a minute" (more concrete, fewer words); "poured it
-# into a cup" kept (kills the repeated word, keeps the ritual exact).
-# The joke is now the object's own ritual: boil it fast, then wait for it
-# to cool — stated flat, never explained.
 ENTRY = (
-    "Electric kettle, 2026: a jug that boiled a mug of water in about a "
-    "minute and switched itself off with a click, whereupon its owner "
-    "poured it into a cup and waited for it to cool."
+    "Robotic vacuum cleaner, 2026: a low disc that patrolled the floors "
+    "alone, bumping gently into chair legs and swallowing loose charging "
+    "cables, while its owners watched from the sofa and called it by a "
+    "first name."
 )
 
 
 def main() -> None:
-    out_path = os.environ.get("MAKEFUN_OUTPUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    text = ENTRY.strip()
+    assert 1 <= len(text) <= 280, f"entry length {len(text)} out of range"
+    assert len(text.encode("utf-8")) <= 280, "entry over 280 bytes"
+    assert text.count(".") == 1, "entry must be exactly one sentence"
+    out_path = Path(os.environ.get("ENTRY_OUT", "/output/entry.txt"))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
